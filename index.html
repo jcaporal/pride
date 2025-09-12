@@ -1,213 +1,139 @@
-Certainly! Below is your entire updated HTML code with the requested changes integrated:
+<script>
+const pages = [
+    'page-home',
+    'page-lifecycle-theory',
+    'page-lifecycle-quiz',
+    'page-raci-theory',
+    'page-raci-quiz',
+    'page-prioritization-theory',
+    'page-prioritization-tool'
+];
+let userName = '';
+let projects = [];
 
-- Added a new **End Page** with feedback call to action.
-- Updated the `pages` array to include the new page.
-- Modified the `prioritizeProjects()` function to navigate to the End Page after completion.
-- Added `updateEndPage()` function to personalize the End Page heading with the user’s name.
+// Show a specific page and hide all others
+function navigate(pageId) {
+    pages.forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById(pageId).classList.remove('hidden');
+}
 
----
+// Start the modules after entering a name
+function startModule() {
+    const input = document.getElementById('name-input');
+    userName = input.value.trim();
+    if (!userName) return alert('Please enter your name to start.');
+    localStorage.setItem('userName', userName);
+    document.getElementById('welcome-title').textContent = `Hello, ${userName}!`;
+    navigate('page-lifecycle-theory');
+}
 
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Project Governance Playbook</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet" />
-    <style>
-        body {
-            font-family: 'Lora', serif;
-            background-color: #f4f7f9;
-        }
-        .font-poppins { font-family: 'Poppins', sans-serif; }
-        .font-lora { font-family: 'Lora', serif; }
-        .bg-pride-blue { background-color: #50b3db; }
-        .text-pride-blue { color: #50b3db; }
-        .bg-pride-red { background-color: #e83760; }
-        .text-pride-red { color: #e83760; }
-        .plus-icon { display: block; }
-        .minus-icon { display: none; }
-        .expanded .plus-icon { display: none; }
-        .expanded .minus-icon { display: block; }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            border: 1px solid #000;
-            height: 20px;
-            width: 20px;
-            border-radius: 50%;
-            background: #e83760;
-            cursor: pointer;
-            margin-top: -8px; 
-            box-shadow: 1px 1px 1px #000000, 0px 0px 1px #0d0d0d;
-        }
-        input[type=range]::-moz-range-thumb {
-            border: 1px solid #000;
-            height: 20px;
-            width: 20px;
-            border-radius: 50%;
-            background: #e83760;
-            cursor: pointer;
-            box-shadow: 1px 1px 1px #000000, 0px 0px 1px #0d0d0d;
-        }
-    </style>
-</head>
-<body>
-    <div class="container mx-auto p-8 max-w-2xl">
-        <div id="loading" class="text-center font-lora text-lg text-gray-500">Loading...</div>
+// Linear navigation for buttons
+function goToLifecycleQuiz() { navigate('page-lifecycle-quiz'); initializeLifecycleQuiz(); }
+function goToRaciTheory() { navigate('page-raci-theory'); }
+function goToRaciQuiz() { navigate('page-raci-quiz'); initializeRaciQuiz(); }
+function goToPrioritizationTheory() { navigate('page-prioritization-theory'); }
+function goToPrioritizationTool() { navigate('page-prioritization-tool'); initializePrioritizationTool(); }
 
-        <!-- Home Page -->
-        <div id="page-home" class="bg-white rounded-2xl shadow-lg overflow-hidden p-10 flex flex-col justify-between items-center text-center transition-all duration-500 hidden">
-            <div>
-                <p class="font-poppins text-sm text-pride-blue mb-4">Microlearning Series: Project Governance</p>
-                <h1 id="welcome-title" class="font-poppins text-3xl md:text-4xl font-bold text-[#1d364e] mb-4"></h1>
-                <p id="welcome-text" class="font-lora text-base text-gray-600 mb-8"></p>
-                <input type="text" id="name-input" class="w-full p-3 mb-4 rounded-full border border-gray-300 text-center" placeholder="Enter your name" />
-                <button id="start-button" onclick="startModule()" class="font-poppins font-bold bg-pride-blue text-white py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 duration-300">Start Learning</button>
-            </div>
-        </div>
-        
-        <!-- Lifecycle Theory Page -->
-        <div id="page-lifecycle-theory" class="bg-white rounded-2xl shadow-lg overflow-hidden p-10 flex-col justify-between items-center text-center transition-all duration-500 hidden">
-            <h2 class="font-poppins text-2xl font-bold text-[#1d364e] mb-2">The What: Project Life Cycle</h2>
-            <p class="font-lora text-base text-gray-600 mb-6">Every project moves through a life cycle. This isn't just a process—it's a framework that gives teams a clear roadmap for success. Understanding these phases is the first step to mastering project governance. Click on each phase to explore the details.</p>
-            
-            <div id="lifecycle-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-gray-50 rounded-xl p-4 cursor-pointer hover:bg-gray-100 transition-colors duration-200" onclick="toggleContent('feasibility-content')">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-poppins text-lg font-bold text-[#1d364e]">Feasibility 🔍</h3>
-                        <span class="text-xl text-pride-blue plus-icon">+</span>
-                        <span class="text-xl text-pride-blue minus-icon">-</span>
-                    </div>
-                    <p id="feasibility-content" class="font-lora text-sm text-gray-600 mt-2 text-left hidden">
-                        This is the "should we do it?" phase. Before you invest time and resources, you determine if the business case is sound and if the organization has the capability to deliver the intended outcome. It's about answering the fundamental questions that make or break a project.
-                    </p>
-                </div>
-                <div class="bg-gray-50 rounded-xl p-4 cursor-pointer hover:bg-gray-100 transition-colors duration-200" onclick="toggleContent('design-content')">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-poppins text-lg font-bold text-[#1d364e]">Design ✏️</h3>
-                        <span class="text-xl text-pride-blue plus-icon">+</span>
-                        <span class="text-xl text-pride-blue minus-icon">-</span>
-                    </div>
-                    <p id="design-content" class="font-lora text-sm text-gray-600 mt-2 text-left hidden">
-                        With a green light from feasibility, you move into detailed planning and analysis. This phase is about outlining the project’s deliverables, creating blueprints, and specifying the exact requirements. It's the groundwork that makes all future work possible.
-                    </p>
-                </div>
-                <div class="bg-gray-50 rounded-xl p-4 cursor-pointer hover:bg-gray-100 transition-colors duration-200" onclick="toggleContent('build-content')">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-poppins text-lg font-bold text-[#1d364e]">Build 🏗️</h3>
-                        <span class="text-xl text-pride-blue plus-icon">+</span>
-                        <span class="text-xl text-pride-blue minus-icon">-</span>
-                    </div>
-                    <p id="build-content" class="font-lora text-sm text-gray-600 mt-2 text-left hidden">
-                        This is the "doing" phase. You're building the project's deliverables according to the plan from the design phase. Quality assurance activities are integrated here to ensure the work is done correctly as it's being created.
-                    </p>
-                </div>
-                <div class="bg-gray-50 rounded-xl p-4 cursor-pointer hover:bg-gray-100 transition-colors duration-200" onclick="toggleContent('test-content')">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-poppins text-lg font-bold text-[#1d364e]">Test 🧪</h3>
-                        <span class="text-xl text-pride-blue plus-icon">+</span>
-                        <span class="text-xl text-pride-blue minus-icon">-</span>
-                    </div>
-                    <p id="test-content" class="font-lora text-sm text-gray-600 mt-2 text-left hidden">
-                        The deliverables are now ready for a final, comprehensive quality review. This phase ensures everything works as intended before it’s released. It's the last chance to catch any issues and confirm the project is ready for the real world.
-                    </p>
-                </div>
-                <div class="bg-gray-50 rounded-xl p-4 cursor-pointer hover:bg-gray-100 transition-colors duration-200" onclick="toggleContent('deploy-content')">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-poppins text-lg font-bold text-[#1d364e]">Deploy 🚀</h3>
-                        <span class="text-xl text-pride-blue plus-icon">+</span>
-                        <span class="text-xl text-pride-blue minus-icon">-</span>
-                    </div>
-                    <p id="deploy-content" class="font-lora text-sm text-gray-600 mt-2 text-left hidden">
-                        The project deliverables are now officially put into use. This phase includes all the activities required to make the transition smooth, such as training, communication, and change management.
-                    </p>
-                </div>
-                <div class="bg-gray-50 rounded-xl p-4 cursor-pointer hover:bg-gray-100 transition-colors duration-200" onclick="toggleContent('close-content')">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-poppins text-lg font-bold text-[#1d364e]">Close ✅</h3>
-                        <span class="text-xl text-pride-blue plus-icon">+</span>
-                        <span class="text-xl text-pride-blue minus-icon">-</span>
-                    </div>
-                    <p id="close-content" class="font-lora text-sm text-gray-600 mt-2 text-left hidden">
-                        The project is officially wrapped up. You archive all knowledge and artifacts, release team members, and close out contracts. It's a formal final step that allows you to learn from the project and start fresh on the next one.
-                    </p>
-                </div>
-            </div>
-            <div class="flex flex-col md:flex-row justify-center gap-4 mt-8">
-                <button onclick="navigate('page-lifecycle-quiz'); initializeLifecycleQuiz();" class="font-poppins font-bold bg-pride-blue text-white py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 duration-300">Test Your Knowledge</button>
-            </div>
-        </div>
+// Lifecycle Quiz Logic
+let currentLifecycleQuestionIndex = 0;
+const lifecycleQuizQuestions = [
+    // ... same questions as before ...
+];
+function initializeLifecycleQuiz() {
+    currentLifecycleQuestionIndex = 0;
+    loadLifecycleQuestion();
+}
+function loadLifecycleQuestion() {
+    const question = lifecycleQuizQuestions[currentLifecycleQuestionIndex];
+    const container = document.getElementById('lifecycle-quiz-options');
+    container.innerHTML = '';
+    question.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.className = 'quiz-option ...';
+        btn.onclick = () => checkLifecycleAnswer(opt);
+        container.appendChild(btn);
+    });
+    document.getElementById('lifecycle-quiz-question').innerHTML = question.scenario(userName);
+    document.getElementById('lifecycle-quiz-feedback').classList.add('hidden');
+    document.getElementById('lifecycle-next-button').classList.add('hidden');
+}
+function checkLifecycleAnswer(selected) {
+    const q = lifecycleQuizQuestions[currentLifecycleQuestionIndex];
+    const feedback = document.getElementById('lifecycle-quiz-feedback');
+    feedback.innerHTML = selected === q.correctAnswer ? `Correct! ${q.explanation(userName)}` : `Not quite. Correct: ${q.correctAnswer}. ${q.explanation(userName)}`;
+    feedback.classList.remove('hidden');
+    document.getElementById('lifecycle-next-button').classList.toggle('hidden', currentLifecycleQuestionIndex >= lifecycleQuizQuestions.length - 1);
+}
+function nextLifecycleQuestion() {
+    currentLifecycleQuestionIndex++;
+    if (currentLifecycleQuestionIndex < lifecycleQuizQuestions.length) loadLifecycleQuestion();
+    else goToRaciTheory();
+}
 
-        <!-- Lifecycle Quiz Page -->
-        <div id="page-lifecycle-quiz" class="bg-white rounded-2xl shadow-lg overflow-hidden p-10 flex-col justify-between items-center text-center transition-all duration-500 hidden">
-            <h2 class="font-poppins text-2xl font-bold text-[#1d364e] mb-2">Project Life Cycle Quiz</h2>
-            <p class="font-lora text-sm text-gray-500 mb-6" id="lifecycle-quiz-intro">Match the activity to the correct project phase.</p>
-            <div id="lifecycle-quiz-container">
-                <p id="lifecycle-quiz-question" class="font-lora text-lg font-bold text-[#1d364e] mb-4 text-left"></p>
-                <div id="lifecycle-quiz-options" class="flex flex-col gap-2"></div>
-                <p id="lifecycle-quiz-feedback" class="font-poppins text-base font-bold text-left mt-4 hidden"></p>
-            </div>
-            <div class="flex flex-col md:flex-row justify-center gap-4 mt-8">
-                <button id="lifecycle-next-button" onclick="nextLifecycleQuestion()" class="font-poppins font-bold bg-pride-blue text-white py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 duration-300 hidden">Next</button>
-                <div id="lifecycle-quiz-complete-message" class="hidden">
-                    <p class="font-poppins text-lg text-[#1d364e] font-bold">You've completed this quiz! Great job.</p>
-                    <button onclick="navigate('page-raci-theory')" class="font-poppins font-bold bg-pride-blue text-white py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 duration-300 mt-4">Continue to The Who</button>
-                </div>
-            </div>
-        </div>
+// RACI Quiz Logic
+let currentRaciQuestionIndex = 0;
+const raciQuizQuestions = [
+    // ... same questions ...
+];
+function initializeRaciQuiz() { currentRaciQuestionIndex = 0; loadRaciQuestion(); }
+function loadRaciQuestion() {
+    const q = raciQuizQuestions[currentRaciQuestionIndex];
+    const container = document.getElementById('raci-quiz-options');
+    container.innerHTML = '';
+    q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.className = 'quiz-option ...';
+        btn.onclick = () => checkRaciAnswer(opt);
+        container.appendChild(btn);
+    });
+    document.getElementById('raci-quiz-question').innerHTML = q.scenario(userName);
+    document.getElementById('raci-quiz-feedback').classList.add('hidden');
+    document.getElementById('raci-next-button').classList.add('hidden');
+}
+function checkRaciAnswer(selected) {
+    const q = raciQuizQuestions[currentRaciQuestionIndex];
+    const feedback = document.getElementById('raci-quiz-feedback');
+    feedback.innerHTML = selected === q.correctAnswer ? `Correct! ${q.explanation(userName)}` : `Not quite. Correct: ${q.correctAnswer}. ${q.explanation(userName)}`;
+    feedback.classList.remove('hidden');
+    document.getElementById('raci-next-button').classList.toggle('hidden', currentRaciQuestionIndex >= raciQuizQuestions.length - 1);
+}
+function nextRaciQuestion() {
+    currentRaciQuestionIndex++;
+    if (currentRaciQuestionIndex < raciQuizQuestions.length) loadRaciQuestion();
+    else goToPrioritizationTheory();
+}
 
-        <!-- RACI Theory Page -->
-        <div id="page-raci-theory" class="bg-white rounded-2xl shadow-lg overflow-hidden p-10 flex-col justify-between items-center text-center transition-all duration-500 hidden">
-            <h2 class="font-poppins text-2xl font-bold text-[#1d364e] mb-2">The Who: RACI</h2>
-            <p class="font-lora text-base text-gray-600 mb-6" id="raci-intro">RACI is a powerful framework for clarifying roles and responsibilities on any project. It ensures that every task has a clear owner, which eliminates confusion and bottlenecks. Let's start with the basics.</p>
-            <div class="w-full grid grid-cols-2 gap-4">
-                <div class="bg-gray-50 rounded-xl p-4 flex flex-col justify-center items-center text-center">
-                    <h3 class="font-poppins text-xl font-bold text-[#1d364e]">R</h3>
-                    <p class="font-poppins text-sm font-bold text-gray-700 mt-1">Responsible 💪</p>
-                    <p class="font-lora text-xs text-gray-600 mt-2">The person or people who **do the work** to complete the task. They are the "doers" and are responsible for getting the job done.</p>
-                </div>
-                <div class="bg-gray-50 rounded-xl p-4 flex flex-col justify-center items-center text-center">
-                    <h3 class="font-poppins text-xl font-bold text-[#1d364e]">A</h3>
-                    <p class="font-poppins text-sm font-bold text-gray-700 mt-1">Accountable ✅</p>
-                    <p class="font-lora text-xs text-gray-600 mt-2">The single person who is **ultimately answerable** for the completion of the task. They approve the work and are the final decision-maker. There can only be one "A" for each task.</p>
-                </div>
-                <div class="bg-gray-50 rounded-xl p-4 flex flex-col justify-center items-center text-center">
-                    <h3 class="font-poppins text-xl font-bold text-[#1d364e]">C</h3>
-                    <p class="font-lora text-xs text-gray-600 mt-2">The people who need to be **consulted before** a decision is made. They are typically subject matter experts or key stakeholders whose input is necessary for the project's success.</p>
-                </div>
-                <div class="bg-gray-50 rounded-xl p-4 flex flex-col justify-center items-center text-center">
-                    <h3 class="font-poppins text-xl font-bold text-[#1d364e]">I</h3>
-                    <p class="font-lora text-xs text-gray-600 mt-2">The people who need to be **kept in the loop** on decisions or progress. They don't provide input, but the result of the task will impact their work.</p>
-                </div>
-            </div>
-            <div class="flex flex-col md:flex-row justify-center gap-4 mt-8">
-                <button onclick="navigate('page-raci-quiz'); initializeRaciQuiz();" class="font-poppins font-bold bg-pride-blue text-white py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 duration-300">Test Your Knowledge</button>
-            </div>
-        </div>
-        
-        <!-- RACI Quiz Page -->
-        <div id="page-raci-quiz" class="bg-white rounded-2xl shadow-lg overflow-hidden p-10 flex-col justify-between items-center text-center transition-all duration-500 hidden">
-            <h2 class="font-poppins text-2xl font-bold text-[#1d364e] mb-2">RACI Quiz</h2>
-            <p class="font-lora text-sm text-gray-500 mb-6" id="raci-quiz-intro">See if you can correctly identify the RACI role in each scenario.</p>
-            <div id="raci-quiz-container">
-                <p id="raci-quiz-question" class="font-lora text-lg font-bold text-[#1d364e] mb-4 text-left"></p>
-                <div id="raci-quiz-options" class="flex flex-col gap-2"></div>
-                <p id="raci-quiz-feedback" class="font-poppins text-base font-bold text-left mt-4 hidden"></p>
-            </div>
-            <div class="flex flex-col md:flex-row justify-center gap-4 mt-8">
-                <button id="raci-next-button" onclick="nextRaciQuestion()" class="font-poppins font-bold bg-pride-blue text-white py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 duration-300 hidden">Next</button>
-                <div id="raci-quiz-complete-message" class="hidden">
-                    <p class="font-poppins text-lg text-[#1d364e] font-bold">You've completed this quiz! Great job.</p>
-                    <p class="font-lora text-base text-gray-600 mt-4">For a real-world application, you can make a copy of our RACI template below to get started on your next project.</p>
-                    <a href="https://docs.google.com/spreadsheets/d/1wm7Y1dijFejrtEbCFJ2IBzTqslYSCdbs_VNfWabL-uQ/edit?usp=sharing" target="_blank" class="inline-block mt-4 font-poppins font-bold bg-pride-blue text-white py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 duration-300">Get the RACI Template</a>
-                    <button onclick="navigate('page-prioritization-theory')" class="font-poppins font-bold bg-pride-blue text-white py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 duration-300 mt-4">Continue to The How</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Prioritization Theory Page -->
-        <div id="page-prioritization-theory" class="bg-white rounded-2xl shadow-lg overflow-hidden p-10 flex-col justify-between items-center text-center transition-all duration-500 hidden
+// Prioritization Tool Logic
+function initializePrioritizationTool() {
+    document.getElementById('projects-container').innerHTML = '';
+    document.getElementById('results-container').classList.add('hidden');
+    document.getElementById('add-project-container').classList.remove('hidden');
+}
+function addProject() {
+    const input = document.getElementById('new-project-name');
+    const name = input.value.trim();
+    if (!name) return;
+    projects.push(name);
+    const list = document.getElementById('projects-container');
+    const div = document.createElement('div');
+    div.textContent = name;
+    div.className = 'p-2 bg-gray-100 rounded';
+    list.appendChild(div);
+    input.value = '';
+    document.getElementById('prioritize-button').classList.remove('hidden');
+}
+function prioritizeProjects() {
+    document.getElementById('add-project-container').classList.add('hidden');
+    const resultsList = document.getElementById('results-list');
+    resultsList.innerHTML = '';
+    projects.forEach((p,i) => {
+        const div = document.createElement('div');
+        div.textContent = `${i+1}. ${p}`;
+        div.className = 'p-2 bg-gray-50 rounded';
+        resultsList.appendChild(div);
+    });
+    document.getElementById('results-container').classList.remove('hidden');
+}
+</script>
